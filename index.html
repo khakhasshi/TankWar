@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霓虹坦克大战</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/leaderboard.css">
+    <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="ui-overlay">
+            <div class="header">
+                <h1>NEON TANK BATTLE</h1>
+            </div>
+            <div class="stats-bar">
+                <div class="stat-item">SCORE: <span id="score">0</span></div>
+                <div class="stat-item">LEVEL: <span id="level">1</span></div>
+                <div class="stat-item">LIVES: <span id="lives">3</span></div>
+                <button id="leaderboard-btn" class="icon-btn" title="排行榜">📊</button>
+            </div>
+            
+            <div id="kill-streak-container">
+                <div id="kill-streak-count">0 KILLS</div>
+                <div id="streak-message"></div>
+            </div>
+            
+            <!-- 开始屏幕 -->
+            <div id="start-screen" class="screen active">
+                <h2 class="title-glitch">NEON TANK WAR</h2>
+                <div class="controls-info">
+                    <p><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> 移动 · <span class="key">SPACE</span> 射击</p>
+                </div>
+                <div class="menu-buttons" style="display: flex; flex-direction: column; gap: 15px; margin-top: 30px;">
+                    <button id="start-btn" class="neon-btn">单人模式</button>
+                    <button id="ai-start-btn" class="neon-btn" style="border-color: #f0f; color: #f0f;">AI演示</button>
+                    <button id="online-btn" class="neon-btn" style="border-color: #0ff; color: #0ff;" onclick="window.location.href='online.html'">🌐 在线对战</button>
+                </div>
+            </div>
+
+            <!-- 坦克选择屏幕 -->
+            <div id="class-selection-screen" class="screen">
+                <h2 class="menu-title">SELECT YOUR TANK</h2>
+                <div class="tank-classes-container" style="display: flex; gap: 20px; margin: 20px 0; flex-wrap: wrap; justify-content: center;">
+                    <div class="tank-card" data-class="classic" style="border: 2px solid #0ff; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #0ff;">CLASSIC</h3>
+                        <p style="font-size: 12px; color: #aaa;">平衡型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ████░</div>
+                            <div>DMG: ███░░</div>
+                            <div>SPD: ███░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="heavy" style="border: 2px solid #f00; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #f00;">HEAVY</h3>
+                        <p style="font-size: 12px; color: #aaa;">重炮型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  █████</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: █░░░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="rapid" style="border: 2px solid #ff0; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #ff0;">RAPID</h3>
+                        <p style="font-size: 12px; color: #aaa;">速射型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ██░░░</div>
+                            <div>DMG: █░░░░</div>
+                            <div>SPD: █████</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="shotgun" style="border: 2px solid #0f0; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #0f0;">SHOTGUN</h3>
+                        <p style="font-size: 12px; color: #aaa;">散弹型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ███░░</div>
+                            <div>DMG: ████░</div>
+                            <div>SPD: ███░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="laser" style="border: 2px solid #0ff; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #0ff;">LASER</h3>
+                        <p style="font-size: 12px; color: #aaa;">激光型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ███░░</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ███░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="ricochet" style="border: 2px solid #fa0; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #fa0;">RICOCHET</h3>
+                        <p style="font-size: 12px; color: #aaa;">弹射型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ████░</div>
+                            <div>DMG: ██░░░</div>
+                            <div>SPD: ███░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="flame" style="border: 2px solid #ff4500; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #ff4500;">FLAME</h3>
+                        <p style="font-size: 12px; color: #aaa;">火焰型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ███░░</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ████░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="missile" style="border: 2px solid #9932cc; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #9932cc;">MISSILE</h3>
+                        <p style="font-size: 12px; color: #aaa;">导弹型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ████░</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ██░░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="tesla" style="border: 2px solid #4169e1; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #4169e1;">TESLA</h3>
+                        <p style="font-size: 12px; color: #aaa;">电磁型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ███░░</div>
+                            <div>DMG: ████░</div>
+                            <div>SPD: ████░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="cluster" style="border: 2px solid #c71585; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #c71585;">CLUSTER</h3>
+                        <p style="font-size: 12px; color: #aaa;">分裂型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ████░</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ██░░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="explosive" style="border: 2px solid #ff8c00; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #ff8c00;">EXPLOSIVE</h3>
+                        <p style="font-size: 12px; color: #aaa;">高爆型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  ████░</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ██░░░</div>
+                        </div>
+                    </div>
+                    <div class="tank-card" data-class="void" style="border: 2px solid #8a2be2; padding: 15px; width: 150px; cursor: pointer; transition: all 0.3s;">
+                        <h3 style="color: #8a2be2;">VOID</h3>
+                        <p style="font-size: 12px; color: #aaa;">虚空型</p>
+                        <div class="stats" style="font-size: 10px; margin-top: 10px; text-align: left;">
+                            <div>HP:  █████</div>
+                            <div>DMG: █████</div>
+                            <div>SPD: ██░░░</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="selected-tank-info" style="margin-bottom: 20px; color: #fff; min-height: 40px;"></div>
+                <button id="confirm-class-btn" class="neon-btn">DEPLOY</button>
+                <button id="back-to-menu-btn" class="neon-btn secondary" style="margin-top: 10px;">BACK</button>
+            </div>
+
+            <!-- 游戏结束屏幕 -->
+            <div id="game-over-screen" class="screen">
+                <h2 class="game-over-text">MISSION FAILED</h2>
+                <p class="final-score">FINAL SCORE: <span id="final-score">0</span></p>
+                <button id="restart-btn" class="neon-btn">RETRY</button>
+            </div>
+        </div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <!-- 移动端控制器 -->
+        <div id="mobile-controls" class="mobile-controls">
+            <div class="d-pad">
+                <div class="d-btn up" data-key="ArrowUp">▲</div>
+                <div class="d-btn left" data-key="ArrowLeft">◀</div>
+                <div class="d-btn right" data-key="ArrowRight">▶</div>
+                <div class="d-btn down" data-key="ArrowDown">▼</div>
+            </div>
+            <div class="action-pad">
+                <div class="action-btn shoot" data-key="Space">🔥</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排行榜容器 -->
+    <div id="leaderboard-container"></div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/astar.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/tank.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/mobile-controls.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

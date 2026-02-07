@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霓虹坦克大战 - 在线对战</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/online.css">
+    <link rel="stylesheet" href="css/leaderboard.css">
+    <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="ui-overlay">
+            <div class="header">
+                <h1>NEON TANK BATTLE - ONLINE</h1>
+            </div>
+
+            <!-- 在线模式菜单 -->
+            <div id="online-menu" class="screen active">
+                <h2 class="menu-title">在线对战</h2>
+                <div class="player-info-input">
+                    <input type="text" id="player-name-input" placeholder="输入你的名字" maxlength="12">
+                    <button id="set-name-btn" class="small-btn">确认</button>
+                </div>
+                <div id="connection-status" class="status-text">未连接</div>
+                <div class="menu-buttons">
+                    <button id="create-room-btn" class="neon-btn" disabled>创建房间</button>
+                    <button id="join-room-btn" class="neon-btn" disabled>加入房间</button>
+                    <button id="back-to-main-btn" class="neon-btn secondary" onclick="window.location.href='index.html'">返回主菜单</button>
+                </div>
+            </div>
+
+            <!-- 创建房间界面 -->
+            <div id="create-room-menu" class="screen">
+                <h2 class="menu-title">创建房间</h2>
+                <div class="room-create-form">
+                    <input type="text" id="room-name-input" placeholder="房间名称" maxlength="20">
+                    <div class="player-count-selector">
+                        <label>最大玩家数:</label>
+                        <select id="max-players-select">
+                            <option value="2">2人</option>
+                            <option value="4">4人</option>
+                        </select>
+                    </div>
+                    <div class="map-selector">
+                        <label>选择地图:</label>
+                        <select id="map-select">
+                            <option value="classic">经典十字</option>
+                            <option value="maze">迷宫</option>
+                            <option value="open">开阔战场</option>
+                            <option value="fortress">双堡垒</option>
+                            <option value="corridors">走廊</option>
+                        </select>
+                    </div>
+                    <button id="confirm-create-btn" class="neon-btn">创建</button>
+                    <button id="cancel-create-btn" class="neon-btn secondary">取消</button>
+                </div>
+            </div>
+
+            <!-- 房间列表 -->
+            <div id="room-list-menu" class="screen">
+                <h2 class="menu-title">房间列表</h2>
+                <div id="room-list-container" class="room-list">
+                    <div class="no-rooms">暂无可用房间</div>
+                </div>
+                <div class="menu-buttons">
+                    <button id="refresh-rooms-btn" class="neon-btn">刷新</button>
+                    <button id="back-from-list-btn" class="neon-btn secondary">返回</button>
+                </div>
+            </div>
+
+            <!-- 房间等待界面 -->
+            <div id="room-waiting" class="screen">
+                <h2 class="menu-title">房间: <span id="current-room-name"></span></h2>
+                <div id="players-in-room" class="players-list"></div>
+                <div class="room-controls">
+                    <button id="ready-btn" class="neon-btn">准备</button>
+                    <button id="leave-room-btn" class="neon-btn secondary">离开房间</button>
+                </div>
+                <div id="game-start-countdown" class="countdown"></div>
+            </div>
+
+            <!-- 游戏中UI -->
+            <div class="stats-bar" style="display: none;" id="game-stats">
+                <div class="stat-item">YOU: <span id="your-score">0</span> K/<span id="your-deaths">0</span> D</div>
+                <div class="stat-item">ENEMY: <span id="enemy-score">0</span> K/<span id="enemy-deaths">0</span> D</div>
+            </div>
+
+            <!-- 击杀提示 -->
+            <div id="kill-feed" class="kill-feed"></div>
+        </div>
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <!-- 移动端控制器 -->
+        <div id="mobile-controls" class="mobile-controls">
+            <div class="d-pad">
+                <div class="d-btn up" data-key="ArrowUp">▲</div>
+                <div class="d-btn left" data-key="ArrowLeft">◀</div>
+                <div class="d-btn right" data-key="ArrowRight">▶</div>
+                <div class="d-btn down" data-key="ArrowDown">▼</div>
+            </div>
+            <div class="action-pad">
+                <div class="action-btn shoot" data-key="Space">🔥</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排行榜容器 -->
+    <div id="leaderboard-container"></div>
+
+    <!-- 断线重连提示 -->
+    <div id="reconnect-overlay" class="screen" style="background: rgba(0,0,0,0.8); z-index: 1000; display: none; justify-content: center; align-items: center; flex-direction: column;">
+        <h2 class="title-glitch" style="color: #ff0;">CONNECTION LOST</h2>
+        <p style="color: #fff; margin: 20px; font-size: 18px;">正在尝试重连...</p>
+        <div class="loading-spinner" style="width: 40px; height: 40px; border: 4px solid #333; border-top: 4px solid #0ff; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+    </div>
+    <style>
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
+    
+    <!-- 游戏脚本 -->
+    <script src="js/utils.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/powerup.js"></script>
+    <script src="js/leaderboard.js"></script>
+    <script src="js/astar.js"></script>
+    <script src="js/bullet.js"></script>
+    <script src="js/tank.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/pvpmap.js"></script>
+    <script src="js/network.js"></script>
+    <script src="js/mobile-controls.js"></script>
+    <script src="js/online-game.js"></script>
+</body>
+</html>

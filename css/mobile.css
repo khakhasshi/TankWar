@@ -1,0 +1,109 @@
+/* 移动端控制器样式 */
+/* 禁止文本选择，提升触摸体验 */
+body {
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    touch-action: none; /* 禁止默认触摸行为 */
+}
+
+.mobile-controls {
+    display: none; /* 默认隐藏 */
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+    height: 150px;
+    pointer-events: none; /* 让点击穿透到下方，但按钮本身需要 pointer-events: auto */
+    z-index: 100;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+.mobile-controls.active {
+    display: flex;
+}
+
+.d-pad {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    pointer-events: auto;
+}
+
+.d-btn {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 255, 255, 0.2);
+    border: 1px solid #0ff;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #0ff;
+    font-size: 20px;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.d-btn:active, .d-btn.pressed {
+    background: rgba(0, 255, 255, 0.5);
+    transform: scale(0.95);
+}
+
+.d-btn.up { top: 0; left: 40px; }
+.d-btn.down { bottom: 0; left: 40px; }
+.d-btn.left { top: 40px; left: 0; }
+.d-btn.right { top: 40px; right: 0; }
+
+.action-pad {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    align-self: flex-end;
+    margin-bottom: 20px;
+    pointer-events: auto;
+}
+
+.action-btn {
+    width: 80px;
+    height: 80px;
+    background: rgba(255, 0, 0, 0.2);
+    border: 2px solid #f00;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #f00;
+    font-size: 30px;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.action-btn:active, .action-btn.pressed {
+    background: rgba(255, 0, 0, 0.5);
+    transform: scale(0.95);
+}
+
+/* 针对移动设备的媒体查询 */
+@media (max-width: 768px) {
+    .mobile-controls {
+        display: flex;
+    }
+    
+    /* 调整游戏容器以适应移动端 */
+    .game-wrapper {
+        width: 100vw;
+        height: 100vh;
+        border: none;
+    }
+    
+    canvas {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain;
+    }
+}
